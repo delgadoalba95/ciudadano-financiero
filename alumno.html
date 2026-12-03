@@ -347,13 +347,18 @@
     box-sizing:border-box; width:32px; min-width:32px; height:32px;
     padding:0; border:0; border-radius:50%; flex:none;
     display:inline-flex; align-items:center; justify-content:center;
-    background:none; cursor:pointer; color: var(--ink-faint); opacity:.4;
+    background:none; cursor:pointer; color: var(--accent-strong); opacity:.85;
     transition: opacity .15s ease, background .15s ease;
   }
-  .leccion-visto:hover { opacity:.9; background: rgba(255,255,255,0.95); }
+  /* Sin marcar se ve el circulo punteado, que se lee como "pendiente". */
+  .leccion-visto circle { stroke-dasharray: 3 3; }
+  .leccion-visto path { opacity: .45; }
+  .leccion-visto:hover { opacity:1; background: rgba(255,255,255,0.95); }
   .leccion-visto:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
   .leccion-visto svg { width:17px; height:17px; }
   .leccion-visto.visto { color: var(--positive); opacity:1; }
+  .leccion-visto.visto circle { stroke-dasharray: none; }
+  .leccion-visto.visto path { opacity: 1; }
   .leccion-visto.visto circle { fill: var(--positive); stroke: var(--positive); }
   .leccion-visto.visto path { stroke: var(--positive-bg); stroke-width:2.4; }
   .leccion-dur {
@@ -407,9 +412,20 @@
     transition: transform .15s ease;
   }
   .tarea[open] summary::before { transform: rotate(90deg); }
-  .tarea-tik { margin-left:auto; flex:none; display:inline-flex; color: var(--ink-faint); opacity:.4; }
+  .tarea-tik {
+    margin-left:auto; flex:none; display:inline-flex; align-items:center; justify-content:center;
+    width:30px; height:30px; padding:0; border:0; border-radius:50%;
+    background:none; cursor:pointer; color: var(--accent-strong); opacity:.85;
+    transition: opacity .15s ease, background .15s ease;
+  }
+  .tarea-tik circle { stroke-dasharray: 3 3; }
+  .tarea-tik path { opacity: .45; }
+  .tarea-tik:hover { opacity:1; background: rgba(255,255,255,0.9); }
+  .tarea-tik:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
   .tarea-tik svg { width:18px; height:18px; }
   .tarea.hecha .tarea-tik { color: var(--positive); opacity:1; }
+  .tarea.hecha .tarea-tik circle { stroke-dasharray: none; }
+  .tarea.hecha .tarea-tik path { opacity: 1; }
   .tarea.hecha .tarea-tik circle { fill: var(--positive); stroke: var(--positive); }
   .tarea.hecha .tarea-tik path { stroke: var(--positive-bg); stroke-width:2.4; }
   .tarea-enunciado {
@@ -1385,13 +1401,14 @@
             <details class="tarea" id="tarea-estrategia">
               <summary>
                 Tarea módulo I
-                <span class="tarea-tik" aria-hidden="true">
+                <button class="tarea-tik" type="button" data-tik-tarea="tarea-estrategia"
+                        aria-label="Marcar la tarea como hecha">
                   <svg viewBox="0 0 24 24" fill="none">
                     <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.6"></circle>
                     <path d="M7.8 12.3 10.6 15l5.6-6" stroke="currentColor" stroke-width="2"
                           stroke-linecap="round" stroke-linejoin="round"></path>
                   </svg>
-                </span>
+                </button>
               </summary>
               <p class="tarea-enunciado">Escribe la estrategia que vas a llevar a cabo para mejorar tu relación con el dinero, a partir del perfil que te haya salido en el test.</p>
               <textarea id="tarea-texto" rows="6" placeholder="Escribe aquí tu estrategia..."></textarea>
@@ -4071,7 +4088,8 @@
       var caja = document.getElementById(t.caja);
       if(!caja) return;
       var n = contarPalabras(state[t.clave]);
-      var hecha = n >= PALABRAS_MINIMAS;
+      // Hecha por las palabras escritas, o porque la ha marcado ella misma.
+      var hecha = n >= PALABRAS_MINIMAS || !!state.tareas["tarea:" + t.caja];
       caja.classList.toggle("hecha", hecha);
       // Hecha la tarea, el aviso sobra: basta con el tik en verde.
       var pista = document.getElementById(t.pista);
@@ -4083,6 +4101,19 @@
       }
     });
   }
+
+  // Pulsar el tik de una tarea la marca o la desmarca a mano, sin tener que
+  // escribir las diez palabras. No abre ni cierra el desplegable.
+  document.addEventListener("click", function(e){
+    var tik = e.target.closest && e.target.closest(".tarea-tik[data-tik-tarea]");
+    if(!tik) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var clave = "tarea:" + tik.getAttribute("data-tik-tarea");
+    if(state.tareas[clave]) delete state.tareas[clave]; else state.tareas[clave] = true;
+    pintarTareas();
+    queueSave();
+  });
 
   function conectarTareas(){
     TAREAS.forEach(function(t){
@@ -4642,13 +4673,14 @@
     caja.id = id;
     caja.innerHTML =
       '<summary>' + titulo +
-        '<span class="tarea-tik" aria-hidden="true">' +
+        '<button class="tarea-tik" type="button" data-tik-tarea="' + id + '" ' +
+             'aria-label="Marcar la tarea como hecha">' +
           '<svg viewBox="0 0 24 24" fill="none">' +
             '<circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.6"></circle>' +
             '<path d="M7.8 12.3 10.6 15l5.6-6" stroke="currentColor" stroke-width="2" ' +
                   'stroke-linecap="round" stroke-linejoin="round"></path>' +
           '</svg>' +
-        '</span>' +
+        '</button>' +
       '</summary>' +
       '<p class="tarea-enunciado"></p>' +
       '<textarea id="' + id + '-texto" rows="6" placeholder="Escribe aquí tu respuesta..."></textarea>' +
