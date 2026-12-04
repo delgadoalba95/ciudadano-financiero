@@ -315,6 +315,25 @@
   .modulo-body { margin-left: 38px; }
   .modulo-desc { color: var(--ink-faint); font-size:13px; margin:6px 0 0; line-height:1.55; max-width:70ch; }
   .modulo-soon { margin:10px 0 0; font-size:12.5px; color: var(--ink-faint); font-style: italic; }
+
+  /* Cierre del curso: el vídeo de la Comunidad y su enlace de pago. */
+  .cierre-curso {
+    background: var(--surface-2); border: 1px solid var(--accent); border-radius: 12px;
+    padding: 22px 24px; margin-bottom: 16px;
+  }
+  .cierre-curso-head h3 { font-size:16px; margin:0; }
+  .cierre-curso-body { margin-top: 2px; }
+  .oferta { margin-top: 18px; text-align: center; }
+  .oferta p {
+    margin: 0 0 14px; font-size: 13.5px; line-height: 1.6;
+    color: var(--ink-soft); max-width: 60ch; margin-inline: auto;
+  }
+  .oferta-btn {
+    display: inline-block; background: var(--accent); color: var(--accent-ink);
+    font-weight: 600; font-size: 14.5px; padding: 12px 26px; border-radius: 3px;
+    text-decoration: none; transition: background .15s ease;
+  }
+  .oferta-btn:hover { background: var(--accent-strong); color: var(--surface-2); }
   .lecciones {
     margin-top: 16px; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden;
   }
@@ -1313,12 +1332,12 @@
                   </span>
                   <span class="leccion-name">Introducción a Ciudadano Financiero</span>
                   <span class="leccion-meta">
-                    <span class="leccion-dur">4:14</span>
+                    <span class="leccion-dur">6:09</span>
                   </span>
                 </button>
                 <div class="leccion-body" hidden>
-                  <div class="video-wrap" style="background-image:url(https://cdn.loom.com/sessions/thumbnails/d7d0b27e00134e2cabd4f2f33430bdfa-f8433f0be198f65a.gif)">
-                    <iframe data-src="https://www.loom.com/embed/d7d0b27e00134e2cabd4f2f33430bdfa?hideEmbedTopBar=true&amp;hide_share=true&amp;hide_owner=true&amp;hide_title=true"
+                  <div class="video-wrap" style="background-image:url(https://cdn.loom.com/sessions/thumbnails/43dd7f1e217c497485de57574386617a-a9e67d95134dba46.gif)">
+                    <iframe data-src="https://www.loom.com/embed/43dd7f1e217c497485de57574386617a?hideEmbedTopBar=true&amp;hide_share=true&amp;hide_owner=true&amp;hide_title=true"
                             title="Introducción a Ciudadano Financiero"
                             allow="fullscreen"
                             allowfullscreen></iframe>
@@ -1528,6 +1547,46 @@
                   <span class="bloqueado-tag">Bloqueado</span>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cierre del curso: el vídeo de la Comunidad y su enlace de pago.
+             OJO: no puede llevar la clase "modulo", porque abrirModulosPublicados
+             localiza cada módulo por su posición en #view-curso .modulo. -->
+        <div class="cierre-curso">
+          <div class="cierre-curso-head"><h3>Y a partir de aquí</h3></div>
+          <div class="cierre-curso-body">
+            <p class="modulo-desc">Ya tienes el conocimiento. Lo que viene ahora es aplicarlo, y eso se hace mejor acompañada.</p>
+            <div class="lecciones">
+              <div class="leccion">
+                <button class="leccion-head" type="button" aria-expanded="false">
+                  <span class="leccion-play" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <circle cx="12" cy="12" r="10.25" stroke="currentColor" stroke-width="1.5"></circle>
+                      <path d="M10 8.4 16.2 12 10 15.6V8.4Z" fill="currentColor"></path>
+                    </svg>
+                  </span>
+                  <span class="leccion-name">Invierte y aplica el conocimiento: Comunidad CF</span>
+                  <span class="leccion-meta">
+                    <span class="leccion-dur">6:32</span>
+                  </span>
+                </button>
+                <div class="leccion-body" hidden>
+                  <div class="video-wrap" style="background-image:url(https://cdn.loom.com/sessions/thumbnails/464ba83561d74068bc50c2439f7f3170-40210ade2534292d.gif)">
+                    <iframe data-src="https://www.loom.com/embed/464ba83561d74068bc50c2439f7f3170?hideEmbedTopBar=true&amp;hide_share=true&amp;hide_owner=true&amp;hide_title=true"
+                            title="Invierte y aplica el conocimiento: Comunidad CF"
+                            allow="fullscreen"
+                            allowfullscreen></iframe>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Por defecto, el precio normal. Si quien mira es de la primera
+                 edición y todavía no ha acabado 2026, ajustarPorTipoDeAcceso
+                 lo cambia por la oferta de 22 €. -->
+            <div class="oferta" id="comunidad-oferta">
+              <a class="oferta-btn" href="https://buy.stripe.com/6oU4gAclR4bg5wSa4P0gw04" target="_blank" rel="noopener">Entrar en la Comunidad &middot; 44 &euro;/mes</a>
             </div>
           </div>
         </div>
@@ -4794,6 +4853,10 @@
 
   // Los directos son grabaciones de la primera edición. Quien entra ahora,
   // a su ritmo, no los ve: tiene el contenido, las tareas y los aplicativos.
+  // Fin de la oferta de la primera edición: 1 de enero de 2027, hora de España.
+  var FIN_OFERTA_PRIMERA_EDICION = new Date("2027-01-01T00:00:00+01:00");
+  var ENLACE_COMUNIDAD_PRIMERA_EDICION = "https://buy.stripe.com/9B6cN60D9cHMgbw0uf0gw02";
+
   async function ajustarPorTipoDeAcceso(access_token){
     var datos;
     try{
@@ -4814,6 +4877,21 @@
     if(!datos.acceso_total){
       document.querySelectorAll(".modulo-head .directo").forEach(function(a){ a.remove(); });
     }
+
+    // La primera edición tiene la Comunidad a 22 € hasta el 31/12/2026.
+    // A partir del 1 de enero de 2027 todo el mundo ve el precio normal,
+    // así que esto deja de aplicarse solo, sin tocar nada.
+    if(datos.acceso_total && new Date() < FIN_OFERTA_PRIMERA_EDICION){
+      var oferta = document.getElementById("comunidad-oferta");
+      if(oferta){
+        oferta.innerHTML =
+          '<p>Para todos los alumnos de la primera edición tenéis la comunidad a 22&euro; ' +
+          'al mes si entráis antes de final de año el 31/12/2026. Vuestro link sería este:</p>' +
+          '<a class="oferta-btn" href="' + ENLACE_COMUNIDAD_PRIMERA_EDICION + '" ' +
+          'target="_blank" rel="noopener">Entrar en la Comunidad &middot; 22 &euro;/mes</a>';
+      }
+    }
+
     if(datos.activo === false){
       var aviso = document.getElementById("acceso-caducado");
       if(aviso) aviso.hidden = false;
