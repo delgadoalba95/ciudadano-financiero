@@ -156,3 +156,55 @@ $fn$;
 -- Solo la función de borde, que entra como service_role, puede llamarla.
 revoke all on function public.alta_por_stripe(jsonb) from public, anon, authenticated;
 grant execute on function public.alta_por_stripe(jsonb) to service_role;
+
+-- -------------------------------------------------------------------------
+-- Añadido el mismo día: avisos por email a Alba.
+--
+-- Alba gestiona el Telegram de la Comunidad a mano, así que necesita saber
+-- cuándo entra alguien (para meterle) y cuándo se va (para quitarle).
+-- Se aprovecha para avisarla también de las ventas del curso.
+--
+-- El aviso de baja llega con customer.subscription.deleted, que NO trae el
+-- email: solo el cliente de Stripe. Por eso se guarda stripe_customer en la
+-- tabla comunidad al darle el alta, y la baja se busca por ahí.
+-- Hay que tener ese evento marcado en el webhook de Stripe, además de
+-- checkout.session.completed.
+-- -------------------------------------------------------------------------
+
+create or replace function public.aviso_a_alba(p_asunto text, p_html text, p_template text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $fn$
+declare
+  k text;
+  interna text;
+begin
+  select valor into k       from public.ajustes where clave = 'clave_publicable';
+  select valor into interna from public.ajustes where clave = 'clave_interna_email';
+
+  perform net.http_post(
+    url := 'https://srhopldaiqdyybomnhsh.supabase.co/functions/v1/enviar-email',
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'apikey', k,
+      'Authorization', 'Bearer ' || k,
+      'x-cf-clave', interna
+    ),
+    body := jsonb_build_object(
+      'contacts', jsonb_build_array(
+        jsonb_build_object('email', 'hola@ciudadanofinanciero.com', 'name', 'Alba')
+      ),
+      'subject',  p_asunto,
+      'template', p_template,
+      'html',     p_html
+    )
+  );
+end;
+$fn$;
+
+revoke all on function public.aviso_a_alba(text, text, text) from public, anon, authenticated;
+
+-- La versión definitiva de alta_por_stripe, con la rama de baja y los tres
+-- avisos, está desplegada en la base de datos. Ver el panel de Supabase.
