@@ -1,0 +1,46 @@
+-- Los tres avisos del final del curso, y las bajas de la Comunidad
+-- =========================================================================
+-- Ejecutado en Supabase el 4 de diciembre de 2026.
+--
+-- 1) Emails 6, 7 y 8, con los textos que aprobó Alba el 27/11/2026.
+--    Se mandan a los 35, 39 y 42 días desde que la persona empieza, o sea
+--    7, 11 y 14 días después de que se le abra el módulo V. El octavo cae
+--    justo el día en que se cierra el acceso (fin_de_acceso).
+--    No se mandan a quien ya esté en la Comunidad: esos conservan el curso.
+--
+-- 2) Las bajas. Alba lleva el Telegram a mano y quiere enterarse EN EL
+--    MOMENTO en que la persona cancela, no cuando se acaba el periodo
+--    pagado. Por eso se escucha customer.subscription.updated con
+--    cancel_at_period_end = true. El aviso le dice hasta qué día tiene
+--    pagado esa persona, que es cuando debe quitarla del Telegram.
+--    customer.subscription.deleted ya solo apunta la baja, sin avisar.
+--
+-- 3) A quien cancela le llega un email de despedida con el enlace de la
+--    Comunidad por si quiere volver.
+--
+-- El corte de acceso no hace falta programarlo: mi_acceso() y
+-- lecciones_del_alumno() ya miran fin_de_acceso, así que el curso se cierra
+-- solo el día que toca.
+--
+-- OJO con el editor SQL de Supabase: envuelve todo el script en una sola
+-- transacción. Nunca mezcles un "begin ... rollback" de prueba con los
+-- "create function" del mismo script.
+
+-- Las funciones están desplegadas en la base de datos:
+--   email_de_cierre(aviso, nombre, fin)        textos de los emails 6, 7 y 8
+--   fecha_de_aviso(inicio, aviso)              cuándo toca cada uno
+--   mandar_email_de_cierre(...)                lo envía y lo apunta
+--   avisos_de_cierre_pendientes()              a quién le toca ahora
+--   enviar_avisos_de_modulo()                  el cron, ahora manda los ocho
+--   email_de_baja(nombre, hasta)               email a quien se da de baja
+--   mandar_email_de_baja(...)
+--   baja_de_comunidad(evento, al_cancelar)     avisos de baja
+--   alta_por_stripe(evento)                    reparte los eventos de Stripe
+--
+-- Columna nueva:
+alter table public.comunidad add column if not exists cancelada timestamptz;
+
+-- El webhook de Stripe escucha tres eventos:
+--   checkout.session.completed
+--   customer.subscription.updated   (cancelación)
+--   customer.subscription.deleted   (fin del periodo)
