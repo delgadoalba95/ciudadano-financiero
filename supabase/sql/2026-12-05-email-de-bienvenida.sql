@@ -1,0 +1,28 @@
+-- Nuevo texto del email de bienvenida, y el saludo de los cinco emails
+-- =========================================================================
+-- Ejecutado en Supabase el 5 de diciembre de 2026.
+--
+-- EL SALUDO (lo comparten los emails 1 a 5):
+--   Antes: "Hola " || el nombre entero, y "Hola hola," si no habia nombre.
+--   Ahora: solo el nombre de pila, como en el resto de emails del sitio.
+--   Si no hay nombre, o si lo que llega es un email, se saluda "Hola," a
+--   secas. Alba no queria que apareciese la direccion de correo ahi.
+--
+-- EL EMAIL 1, cambiado por Alba:
+--   · "Ya puedes entrar en Ciudadano Financiero." queda como frase suelta
+--     justo antes del boton.
+--   · El parrafo de que se desbloquea un modulo por semana ahora termina
+--     diciendo cuanto tiempo tienen en total.
+--   · La descripcion del modulo I baja detras de ese parrafo.
+--
+-- OJO CON EL PLAZO: Alba escribio "7 semanas". Son 6. El modulo V se abre
+-- el dia 28 y el acceso dura 14 dias mas, o sea 42 dias justos. Se ha
+-- puesto 6 para no prometer de mas. Si algun dia se quieren 7 semanas de
+-- verdad, hay que cambiar fin_de_acceso de '14 days' a '21 days' en
+-- 2026-11-27-goteo-cinco-semanas.sql y volver a desplegarla.
+--
+-- Los emails 2 a 5 no cambian de contenido; se vuelven a escribir solo
+-- porque estan en la misma funcion.
+--
+-- La funcion email_de_modulo(modulo, nombre) desplegada en la base de datos
+-- es la version buena. Ver el panel de Supabase.
