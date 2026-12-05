@@ -1,0 +1,38 @@
+-- Siete semanas de acceso, y un saludo que no se equivoca de nombre
+-- =========================================================================
+-- Ejecutado en Supabase el 5 de diciembre de 2026.
+--
+-- 1) EL PLAZO pasa de 42 a 49 días (7 semanas justas desde la compra).
+--    fin_de_acceso: el módulo V se abre el día 28 y el acceso dura 21 días
+--    más, en vez de 14.
+--
+--    Los tres avisos del final se corren una semana para seguir diciendo la
+--    verdad: el 6 sale siete días antes del cierre, el 7 tres días antes, y
+--    el 8 el mismo día del cierre.
+--      email 6: módulo V + 14 días (día 42)
+--      email 7: módulo V + 18 días (día 46)
+--      email 8: módulo V + 21 días (día 49)
+--
+--    Textos ajustados a la vez:
+--      email 1: "Tienes 7 semanas en total desde ahora".
+--      email 5: "Tu acceso sigue abierto tres semanas más".
+--      email 6: "Hace dos semanas que se abrió el último módulo".
+--
+--    A los alumnos del cohorte 1 no les afecta: tienen acceso_hasta puesto
+--    a mano (20/10/2027) y fin_de_acceso respeta ese valor.
+--
+-- 2) EL SALUDO, en la función saludo(), que ahora usan todos los emails.
+--    Alba prefiere no poner el nombre antes que ponerlo mal. Así que solo
+--    se saluda por el nombre cuando la primera palabra parece un nombre de
+--    verdad: letras (con tildes, apóstrofes o guiones), de 2 a 30 letras.
+--    Si no, "Hola," a secas; nunca se pone la dirección de correo.
+--    Se pone en mayúscula solo la primera letra, por si lo escriben en
+--    minúsculas; el resto se respeta tal cual.
+--
+--    De dónde sale el nombre: del campo "Nombre completo" que la persona
+--    rellena al pagar en Stripe. Está marcado como obligatorio en los dos
+--    enlaces de pago (curso y Comunidad).
+--
+-- Las funciones desplegadas en la base de datos son las buenas:
+--   saludo(nombre), fin_de_acceso(...), fecha_de_aviso(...),
+--   email_de_modulo(...), email_de_cierre(...), email_de_baja(...)
