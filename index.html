@@ -643,7 +643,82 @@
     .testi-grid { grid-template-columns: 1fr; gap: 14px; }
   }
 
-  /* ---------- Aviso de la lista de espera ---------- */
+  /* ---------- Funnel de venta ---------- */
+/* Barra de arriba del todo con la oferta que esté viva. */
+.oferta-barra {
+  background: var(--accent); color: var(--accent-ink);
+  text-align: center; padding: 9px 16px;
+  font-size: 0.86rem; font-weight: 600; letter-spacing: 0.02em;
+}
+.oferta-barra code {
+  font-family: inherit; background: rgba(21,42,71,0.14);
+  padding: 2px 8px; border-radius: 3px; letter-spacing: 0.06em;
+}
+/* Fichas con los datos duros del curso, bajo el titular. */
+.fichas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 22px 0 0; max-width: 430px; }
+.ficha {
+  border: 1px solid var(--rule); border-radius: 8px;
+  padding: 10px 13px; background: var(--surface-2);
+}
+.ficha b { display: block; font-size: 0.92rem; font-weight: 600; }
+.ficha span { font-size: 0.74rem; color: var(--ink-faint); letter-spacing: 0.04em; text-transform: uppercase; }
+/* El precio. */
+.precio-caja { margin: 24px 0 0; }
+.precio-fila { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.precio-ahora { font-size: 2.5rem; font-weight: 600; line-height: 1; letter-spacing: -0.02em; }
+.precio-antes { font-size: 1.1rem; color: var(--ink-faint); text-decoration: line-through; }
+.precio-sello {
+  font-size: 0.76rem; font-weight: 700; letter-spacing: 0.06em;
+  background: var(--accent); color: var(--accent-ink);
+  padding: 4px 9px; border-radius: 3px;
+}
+.precio-nota { font-size: 0.84rem; color: var(--ink-soft); margin: 9px 0 0; }
+.precio-nota code {
+  font-family: inherit; font-weight: 700; letter-spacing: 0.06em;
+  background: var(--surface); border: 1px solid var(--rule);
+  padding: 2px 7px; border-radius: 3px;
+}
+.precio-pago { font-size: 0.8rem; color: var(--ink-faint); margin: 4px 0 0; }
+/* Franja de confianza. */
+.confianza { background: var(--surface-2); border-bottom: 1px solid var(--rule); }
+.confianza-inner {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px;
+  padding: 20px 0; text-align: center;
+}
+.confianza b { display: block; font-size: 0.9rem; font-weight: 600; }
+.confianza span { font-size: 0.74rem; color: var(--ink-faint); letter-spacing: 0.04em; text-transform: uppercase; }
+/* Cierre con el precio otra vez. */
+#comprar { background: var(--surface); border-top: 1px solid var(--rule); }
+.comprar-inner { text-align: center; padding: 52px 0; }
+.comprar-inner h2 { margin: 0 0 10px; }
+.comprar-inner .precio-fila { justify-content: center; }
+.comprar-inner .precio-caja { margin-top: 18px; }
+.comprar-inner .btn { margin-top: 22px; }
+/* Barra fija de compra, como en las tiendas. Aparece al pasar la portada. */
+.barra-compra {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+  background: var(--header-bg); color: var(--header-ink);
+  border-top: 1px solid rgba(245,241,230,0.16);
+  transform: translateY(110%); transition: transform .25s ease;
+}
+.barra-compra.visible { transform: translateY(0); }
+.barra-compra-inner {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 11px 0;
+}
+.barra-compra .bc-texto b { font-size: 0.95rem; font-weight: 600; }
+.barra-compra .bc-texto span { display: block; font-size: 0.76rem; color: var(--header-ink-dim); }
+.barra-compra .bc-precio { font-size: 1.15rem; font-weight: 600; margin-left: auto; }
+.barra-compra .bc-antes { font-size: 0.85rem; color: var(--header-ink-dim); text-decoration: line-through; margin-left: 7px; }
+@media (max-width: 680px) {
+  .fichas { grid-template-columns: 1fr 1fr; max-width: none; }
+  .confianza-inner { grid-template-columns: 1fr 1fr; gap: 14px; }
+  .precio-ahora { font-size: 2.1rem; }
+  .barra-compra .bc-texto span { display: none; }
+  main { padding-bottom: 64px; }
+}
+
+/* ---------- Aviso de la lista de espera ---------- */
   .aviso-fondo {
     position: fixed; inset: 0; z-index: 90;
     background: rgba(18, 38, 65, 0.55);
@@ -1000,6 +1075,12 @@
 </style>
 </head>
 <body>
+<!-- Oferta de diciembre. Al acabar el mes, borrar este bloque y la nota
+     del precio: el codigo deja de funcionar solo en Stripe el 31/12. -->
+<div class="oferta-barra" id="oferta-barra">
+  10&nbsp;% de descuento en diciembre con el c&oacute;digo <code>Diciembre26</code>
+</div>
+
 <header class="site">
   <div class="nav-row">
     <a class="logo" href="#top">
@@ -1033,8 +1114,25 @@
         <p class="eyebrow">Educación financiera para la vida real</p>
         <h1>Conviértete en ciudadano&nbsp;financiero.</h1>
         <p class="sub">Un curso práctico para entender cómo funciona el dinero, tomar decisiones con criterio y construir ingresos que van más allá de tu sueldo.</p>
+        <div class="fichas">
+          <div class="ficha"><b>5 módulos</b><span>Uno por semana</span></div>
+          <div class="ficha"><b>18 vídeos</b><span>Más de 7 horas</span></div>
+          <div class="ficha"><b>3 aplicativos</b><span>Con tus números</span></div>
+          <div class="ficha"><b>7 semanas</b><span>De acceso</span></div>
+        </div>
+
+        <div class="precio-caja">
+          <div class="precio-fila">
+            <span class="precio-ahora">378&nbsp;€</span>
+            <span class="precio-antes">420&nbsp;€</span>
+            <span class="precio-sello">−10&nbsp;%</span>
+          </div>
+          <p class="precio-nota">Con el código <code>Diciembre26</code> hasta el 31 de diciembre.</p>
+          <p class="precio-pago">Pago único. Sin suscripción. Acceso desde el momento en que pagas.</p>
+        </div>
+
         <div class="hero-ctas">
-          <a class="btn btn-primary" href="#lista-espera">Apúntame a la lista de espera →</a>
+          <a class="btn btn-primary" href="https://buy.stripe.com/5kQ9AUclR2384sO7WH0gw03">Empezar el curso →</a>
         </div>
         <p class="meta-line">SIN CONOCIMIENTOS PREVIOS</p>
       </div>
@@ -1049,25 +1147,12 @@
     </div>
   </section>
 
-  <section class="waitlist" id="lista-espera">
-    <div class="waitlist-inner">
-      <div class="waitlist-head">
-        <p class="eyebrow">Lista de espera</p>
-        <h2>No te quedes sin tu plaza.</h2>
-        <p>Te avisamos por email en cuanto se abra el acceso.</p>
-      </div>
-      <form class="waitlist-form" id="waitlist-form">
-        <div class="waitlist-fields">
-          <input type="text" id="wl-nombre" placeholder="Tu nombre" autocomplete="name">
-          <input type="email" id="wl-email" placeholder="Tu email" autocomplete="email">
-        </div>
-        <label class="waitlist-consent">
-          <input type="checkbox" id="wl-consent">
-          <span>Acepto recibir el aviso de lanzamiento y contenido sobre educación financiera por email.</span>
-        </label>
-        <button type="submit" class="btn btn-primary waitlist-cta" id="wl-submit" disabled>Quiero ser ciudadano financiero →</button>
-        <p class="waitlist-status" id="wl-status"></p>
-      </form>
+  <section class="confianza">
+    <div class="wrap confianza-inner">
+      <div><b>Acceso inmediato</b><span>En cuanto pagas</span></div>
+      <div><b>Pago seguro</b><span>Con Stripe</span></div>
+      <div><b>Buzón de dudas</b><span>Dentro del curso</span></div>
+      <div><b>Pago único</b><span>Sin suscripción</span></div>
     </div>
   </section>
 
@@ -1191,7 +1276,7 @@
       </div>
       <div class="honest-note"><strong>No es para ti</strong> si buscas hacerte rico rápido. Aquí se aprende a construir, no a apostar. El patrimonio se construye con criterio y con tiempo — eso es lo que vas a aprender.</div>
       <div class="whom-cta">
-        <a class="btn btn-primary" href="#lista-espera">Apúntame a la lista de espera →</a>
+        <a class="btn btn-primary" href="https://buy.stripe.com/5kQ9AUclR2384sO7WH0gw03">Empezar el curso →</a>
         <p class="whom-cta-pie">Sí, quiero aprender a gestionar e invertir mi dinero de forma exponencial</p>
       </div>
     </div>
@@ -1210,20 +1295,38 @@
       </div>
       <div class="faq-item">
         <h3>¿Cuánto dura?</h3>
-        <p>5 semanas con acompañamiento.</p>
+        <p>Se abre un módulo por semana durante 5 semanas, y mantienes el acceso 7 semanas en total desde que entras, para repasar y aplicar con calma.</p>
       </div>
       <div class="faq-item">
         <h3>No tengo tiempo, ¿cómo lo puedo hacer?</h3>
         <p>Te llevará entorno a 2 horas a la semana, pudiendo realizarlo en cualquier momento. Si no tienes la disciplina para este mínimo, no esperes tener libertad financiera.</p>
       </div>
       <div class="faq-item">
-        <h3>¿Cuándo es el próximo lanzamiento?</h3>
-        <p>Todavía no hay fecha fijada. Estamos cursando la primera edición que termina el 23 de noviembre. A partir de esa fecha, te avisaremos solo si estás en la lista de espera.</p>
+        <h3>¿Cuándo empiezo?</h3>
+        <p>En cuanto pagas. No hay que esperar a ninguna fecha: el módulo I se abre al momento y a partir de ahí se desbloquea uno cada semana.</p>
       </div>
       <div class="faq-item">
         <h3>¿Cuál es el formato?</h3>
-        <p>La formación es grabada, con recursos online sobre los que trabajar. Hay directos online para dudas y avances; quedarán grabados.</p>
+        <p>La formación es grabada, con aplicativos online sobre los que trabajar con tus propios números. Las dudas se resuelven por el buzón que tienes dentro del curso.</p>
       </div>
+    </div>
+  </section>
+
+  <section id="comprar">
+    <div class="wrap comprar-inner">
+      <p class="eyebrow">Empieza hoy</p>
+      <h2>Ciudadano Financiero</h2>
+      <p class="sub" style="max-width:48ch;margin:0 auto">Cinco módulos, uno por semana, con los aplicativos para meter tus propios números. Siete semanas de acceso desde que entras.</p>
+      <div class="precio-caja">
+        <div class="precio-fila">
+          <span class="precio-ahora">378&nbsp;€</span>
+          <span class="precio-antes">420&nbsp;€</span>
+          <span class="precio-sello">−10&nbsp;%</span>
+        </div>
+        <p class="precio-nota">Con el código <code>Diciembre26</code> hasta el 31 de diciembre.</p>
+        <p class="precio-pago">Pago único. Sin suscripción. Acceso desde el momento en que pagas.</p>
+      </div>
+      <a class="btn btn-primary" href="https://buy.stripe.com/5kQ9AUclR2384sO7WH0gw03">Empezar el curso →</a>
     </div>
   </section>
 
@@ -1241,19 +1344,30 @@
 
 </main>
 
+<div class="barra-compra" id="barra-compra">
+  <div class="wrap barra-compra-inner">
+    <div class="bc-texto">
+      <b>Ciudadano Financiero</b>
+      <span>5 módulos · 7 semanas de acceso</span>
+    </div>
+    <div class="bc-precio">378&nbsp;€<span class="bc-antes">420&nbsp;€</span></div>
+    <a class="btn btn-primary" href="https://buy.stripe.com/5kQ9AUclR2384sO7WH0gw03">Empezar &rarr;</a>
+  </div>
+</div>
+
 <div class="aviso-fondo" id="aviso-lista" hidden>
   <div class="aviso" role="dialog" aria-modal="true" aria-labelledby="aviso-titulo">
     <button class="aviso-cerrar" type="button" id="aviso-cerrar" aria-label="Cerrar">&times;</button>
-    <h2 id="aviso-titulo">Lista de espera para aprender a gestionar e invertir tu dinero.</h2>
-    <p>Porque si no estás invirtiendo, estás perdiendo dinero.</p>
+    <h2 id="aviso-titulo">¿Todavía no lo tienes claro?</h2>
+    <p>Mira gratis el vídeo de las 3 habilidades del dinero y descubre cuál te está fallando. Porque si no estás invirtiendo, estás perdiendo dinero.</p>
     <form id="aviso-form" novalidate>
       <input type="text" id="av-nombre" placeholder="Tu nombre" autocomplete="name">
       <input type="email" id="av-email" placeholder="Tu email" autocomplete="email">
       <label class="aviso-consent">
         <input type="checkbox" id="av-consent">
-        <span>Acepto recibir el aviso de lanzamiento y contenido sobre educación financiera por email.</span>
+        <span>Acepto recibir contenido sobre educación financiera por email.</span>
       </label>
-      <button type="submit" class="btn btn-primary" id="av-submit" disabled>Apuntarme a la lista de espera →</button>
+      <button type="submit" class="btn btn-primary" id="av-submit" disabled>Ver el vídeo gratis →</button>
       <p class="aviso-estado" id="av-estado"></p>
     </form>
   </div>
@@ -1292,7 +1406,7 @@
     <p><strong>Contacto:</strong> hola@ciudadanofinanciero.com</p>
 
     <h3>Objeto</h3>
-    <p>Esta web tiene como finalidad informar sobre el curso Ciudadano Financiero, gestionar la lista de espera de personas interesadas y dar acceso al área privada de alumnas.</p>
+    <p>Esta web tiene como finalidad informar sobre el curso Ciudadano Financiero, permitir su compra, gestionar los avisos a personas interesadas y dar acceso al área privada de alumnas.</p>
 
     <h3>Propiedad intelectual</h3>
     <p>Los contenidos de esta web (textos, marca, diseño y materiales del curso) son propiedad de Alba Delgado Iranzo y no pueden reproducirse sin autorización.</p>
@@ -1336,58 +1450,23 @@
 
 <script src="/supabase-config.js"></script>
 <script>
+// El formulario de la lista de espera de la portada se quitó al abrir la
+// venta. El único sitio donde se sigue pidiendo el email es la ventana
+// emergente, que lleva al vídeo de las 3 habilidades.
+
+// La barra de compra sale cuando ya se ha pasado la portada, para no tapar
+// el titular nada más entrar.
 (function () {
-  const nombre = document.getElementById("wl-nombre");
-  const email = document.getElementById("wl-email");
-  const consent = document.getElementById("wl-consent");
-  const submitBtn = document.getElementById("wl-submit");
-  const status = document.getElementById("wl-status");
-  const form = document.getElementById("waitlist-form");
-
-  function isValidEmail(v) {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+  var barra = document.getElementById("barra-compra");
+  var hero = document.getElementById("inicio");
+  if (!barra || !hero) return;
+  function mirar() {
+    var pasada = hero.getBoundingClientRect().bottom < 0;
+    barra.classList.toggle("visible", pasada);
   }
-
-  function updateSubmitState() {
-    const nombreOk = nombre.value.trim().length > 1;
-    const emailOk = isValidEmail(email.value);
-
-    email.classList.toggle("field-invalid", email.value.length > 0 && !emailOk);
-
-    submitBtn.disabled = !(nombreOk && emailOk && consent.checked);
-  }
-
-  [nombre, email].forEach(el => el.addEventListener("input", updateSubmitState));
-  consent.addEventListener("change", updateSubmitState);
-
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (submitBtn.disabled) return;
-
-    submitBtn.disabled = true;
-    submitBtn.textContent = "Guardando...";
-    status.textContent = "";
-    status.className = "waitlist-status";
-
-    try {
-      await submitContact({
-        nombre: nombre.value.trim(),
-        email: email.value.trim(),
-        whatsapp: null,
-        consent: true,
-        source: "waitlist"
-      });
-      form.reset();
-      status.textContent = "¡Listo! Te avisaremos en cuanto abramos matrícula.";
-      status.className = "waitlist-status ok";
-      submitBtn.textContent = "Quiero ser ciudadano financiero →";
-    } catch (err) {
-      status.textContent = "Algo ha fallado. Inténtalo de nuevo en un momento.";
-      status.className = "waitlist-status err";
-      submitBtn.textContent = "Quiero ser ciudadano financiero →";
-      submitBtn.disabled = false;
-    }
-  });
+  window.addEventListener("scroll", mirar, { passive: true });
+  window.addEventListener("resize", mirar);
+  mirar();
 })();
 
 document.querySelectorAll("a[data-modal]").forEach((a) => {
@@ -1620,13 +1699,14 @@ document.querySelectorAll(".legal-modal-backdrop").forEach((backdrop) => {
         source: "aviso"
       });
       formulario.reset();
-      fEstado.textContent = "¡Listo! Te avisaremos en cuanto abramos matrícula.";
+      fEstado.textContent = "¡Listo! Te llevamos al vídeo…";
       fEstado.className = "aviso-estado ok";
-      fBoton.textContent = "Apuntarme a la lista de espera →";
+      // El email ya está guardado; ahora se le lleva a lo que se le prometió.
+      setTimeout(function () { location.href = "/3habilidades/"; }, 900);
     } catch (err) {
       fEstado.textContent = "Algo ha fallado. Inténtalo de nuevo en un momento.";
       fEstado.className = "aviso-estado err";
-      fBoton.textContent = "Apuntarme a la lista de espera →";
+      fBoton.textContent = "Ver el vídeo gratis →";
       fBoton.disabled = false;
     }
   });
