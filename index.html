@@ -216,15 +216,26 @@
     position: relative;
   }
 
+  /* Una sola columna centrada: la idea es que el titular, los datos, el
+     precio y el boton entren juntos en la primera pantalla. */
   .hero-inner {
-    max-width: 880px;
+    max-width: 760px;
     margin: 0 auto;
-    padding: 96px 28px 80px;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 40px;
-    align-items: start;
+    padding: 22px 28px 30px;
+    text-align: center;
   }
+  .hero-inner h1 { margin: 6px 0 0; font-size: clamp(1.95rem, 4vw, 2.7rem); line-height: 1.08; }
+  .hero-inner .sub { margin: 9px auto 0; max-width: 52ch; font-size: 0.95rem; line-height: 1.5; }
+  .hero-inner .fichas { margin: 14px auto 0; max-width: 640px; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+  .hero-inner .ficha { padding: 8px 9px; }
+  .hero-inner .ficha b { font-size: 0.86rem; }
+  .hero-inner .ficha span { font-size: 0.68rem; }
+  .hero-inner .precio-caja { margin-top: 14px; }
+  .hero-inner .hero-ctas { margin-top: 14px; }
+  .hero-inner .precio-ahora { font-size: 2rem; }
+  .hero-inner .precio-fila { justify-content: center; }
+  .hero-inner .hero-ctas { justify-content: center; display: flex; }
+  .hero-inner .meta-line { margin-top: 12px; }
 
   .hero h1 {
     font-size: clamp(2.1rem, 4.4vw, 3.15rem);
@@ -331,8 +342,9 @@
     color: var(--ink-faint);
   }
 
+  .seal-problema { margin: 26px auto 6px; }
   .seal {
-    justify-self: end;
+    justify-self: center;
     align-self: center;
     flex: none;
     transform: rotate(-7deg);
@@ -374,8 +386,8 @@
   }
 
   @media (max-width: 700px) {
-    .hero-inner { grid-template-columns: 1fr; }
-    .seal { justify-self: start; margin-top: 10px; max-width: 220px; }
+    .hero-inner { padding: 32px 22px 34px; }
+    .seal-problema { max-width: 220px; }
   }
 
   /* ---------- Waitlist ---------- */
@@ -576,6 +588,7 @@
   transform: translateY(110%); transition: transform .25s ease;
 }
 .barra-compra.visible { transform: translateY(0); }
+body.con-barra .contacto-fab { bottom: calc(var(--alto-barra, 70px) + 16px); }
 .barra-compra-inner {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   padding: 11px 0;
@@ -586,9 +599,16 @@
 .barra-compra .bc-antes { font-size: 0.85rem; color: var(--header-ink-dim); text-decoration: line-through; margin-left: 7px; }
 @media (max-width: 680px) {
   .fichas { grid-template-columns: 1fr 1fr; max-width: none; }
+  .hero-inner .fichas { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .hero-inner .ficha { padding: 10px; }
   .confianza-inner { grid-template-columns: 1fr 1fr; gap: 14px; }
   .precio-ahora { font-size: 2.1rem; }
-  .barra-compra .bc-texto span { display: none; }
+  /* En el móvil no cabe el nombre del curso: se deja solo el precio y el
+     botón, que es lo que hace falta ahí. */
+  .barra-compra .bc-texto { display: none; }
+  .barra-compra-inner { padding: 10px 0; gap: 12px; }
+  .barra-compra .bc-precio { margin-left: 0; font-size: 1.05rem; }
+  .barra-compra .btn { margin-left: auto; white-space: nowrap; }
   main { padding-bottom: 64px; }
 }
 
@@ -865,6 +885,8 @@
     position: fixed;
     right: 22px;
     bottom: 22px;
+    /* Cuando sale la barra de compra, el boton se aparta hacia arriba. */
+    transition: transform 0.15s ease, bottom 0.25s ease;
     z-index: 500;
     width: 56px;
     height: 56px;
@@ -984,14 +1006,13 @@
 
   <section class="hero" id="inicio" style="border-bottom:1px solid var(--rule); padding:0;">
     <div class="hero-inner">
-      <div>
         <p class="eyebrow">Educación financiera para la vida real</p>
         <h1>Conviértete en ciudadano&nbsp;financiero.</h1>
         <p class="sub">Un curso práctico para entender cómo funciona el dinero, tomar decisiones con criterio y construir ingresos que van más allá de tu sueldo.</p>
         <div class="fichas">
           <div class="ficha"><b>5 módulos</b><span>Uno por semana</span></div>
           <div class="ficha"><b>18 vídeos</b><span>Más de 7 horas</span></div>
-          <div class="ficha"><b>3 aplicativos</b><span>Con tus números</span></div>
+          <div class="ficha"><b>5 aplicativos</b><span>Tus números</span></div>
           <div class="ficha"><b>7 semanas</b><span>De acceso</span></div>
         </div>
 
@@ -1006,18 +1027,11 @@
         </div>
 
         <div class="hero-ctas">
-          <a class="btn btn-primary" href="https://buy.stripe.com/5kQ9AUclR2384sO7WH0gw03">Empezar el curso →</a>
+          <a class="btn btn-primary" href="https://buy.stripe.com/5kQ9AUclR2384sO7WH0gw03?prefilled_promo_code=Diciembre26">Empezar el curso →</a>
         </div>
         <p class="meta-line">SIN CONOCIMIENTOS PREVIOS</p>
       </div>
 
-      <div class="seal" role="img" aria-label="Si no estás invirtiendo, estás perdiendo dinero">
-        <div class="seal-inner">
-          <div class="seal-line1">Si no estás invirtiendo</div>
-          <div class="seal-line2">estás perdiendo dinero</div>
-          <div class="seal-rule"></div>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -1037,6 +1051,13 @@
         <h2>Nadie te dio el manual</h2>
       </div>
       <p class="lede">Pasaste años estudiando y ni una sola clase te explicó cómo gestionar tu dinero, cómo rentabilizar tu cartera, cómo tomar decisiones sobre tu patrimonio con criterio, qué tipos de inversiones hay o cómo invertir. Así que aprendiste a base de errores. O, peor, dejaste de intentarlo y con ello estás perdiendo dinero.</p>
+      <div class="seal seal-problema" role="img" aria-label="Si no estás invirtiendo, estás perdiendo dinero">
+        <div class="seal-inner">
+          <div class="seal-line1">Si no estás invirtiendo</div>
+          <div class="seal-line2">estás perdiendo dinero</div>
+          <div class="seal-rule"></div>
+        </div>
+      </div>
       <div class="pain-grid">
         <div class="pain-item"><span class="mark"></span>Trabajas, pero tu dinero no trabaja para ti.</div>
         <div class="pain-item"><span class="mark"></span>Invertir te suena a algo "difícil" o "para otros".</div>
@@ -1150,7 +1171,7 @@
       </div>
       <div class="honest-note"><strong>No es para ti</strong> si buscas hacerte rico rápido. Aquí se aprende a construir, no a apostar. El patrimonio se construye con criterio y con tiempo — eso es lo que vas a aprender.</div>
       <div class="whom-cta">
-        <a class="btn btn-primary" href="https://buy.stripe.com/5kQ9AUclR2384sO7WH0gw03">Empezar el curso →</a>
+        <a class="btn btn-primary" href="https://buy.stripe.com/5kQ9AUclR2384sO7WH0gw03?prefilled_promo_code=Diciembre26">Empezar el curso →</a>
         <p class="whom-cta-pie">Sí, quiero aprender a gestionar e invertir mi dinero de forma exponencial</p>
       </div>
     </div>
@@ -1190,7 +1211,7 @@
     <div class="wrap comprar-inner">
       <p class="eyebrow">Empieza hoy</p>
       <h2>Ciudadano Financiero</h2>
-      <p class="sub" style="max-width:48ch;margin:0 auto">Cinco módulos, uno por semana, con los aplicativos para meter tus propios números. Siete semanas de acceso desde que entras.</p>
+      <p class="sub" style="max-width:48ch;margin:0 auto">Cinco módulos, uno por semana, y cinco aplicativos para poner en práctica lo aprendido con tus propios números: desde tu flujo de caja y tu balance hasta saber si una inversión concreta te sale rentable. Siete semanas de acceso desde que entras.</p>
       <div class="precio-caja">
         <div class="precio-fila">
           <span class="precio-ahora">378&nbsp;€</span>
@@ -1200,7 +1221,7 @@
         <p class="precio-nota">Con el código <code>Diciembre26</code> hasta el 31 de diciembre.</p>
         <p class="precio-pago">Pago único. Sin suscripción. Acceso desde el momento en que pagas.</p>
       </div>
-      <a class="btn btn-primary" href="https://buy.stripe.com/5kQ9AUclR2384sO7WH0gw03">Empezar el curso →</a>
+      <a class="btn btn-primary" href="https://buy.stripe.com/5kQ9AUclR2384sO7WH0gw03?prefilled_promo_code=Diciembre26">Empezar el curso →</a>
     </div>
   </section>
 
@@ -1225,7 +1246,7 @@
       <span>5 módulos · 7 semanas de acceso</span>
     </div>
     <div class="bc-precio">378&nbsp;€<span class="bc-antes">420&nbsp;€</span></div>
-    <a class="btn btn-primary" href="https://buy.stripe.com/5kQ9AUclR2384sO7WH0gw03">Empezar &rarr;</a>
+    <a class="btn btn-primary" href="https://buy.stripe.com/5kQ9AUclR2384sO7WH0gw03?prefilled_promo_code=Diciembre26">Empezar &rarr;</a>
   </div>
 </div>
 
@@ -1233,7 +1254,7 @@
   <div class="aviso" role="dialog" aria-modal="true" aria-labelledby="aviso-titulo">
     <button class="aviso-cerrar" type="button" id="aviso-cerrar" aria-label="Cerrar">&times;</button>
     <h2 id="aviso-titulo">¿Todavía no lo tienes claro?</h2>
-    <p>Mira gratis el vídeo de las 3 habilidades del dinero y descubre cuál te está fallando. Porque si no estás invirtiendo, estás perdiendo dinero.</p>
+    <p>Mira gratis el vídeo de las 3 habilidades del dinero y descubre cuál te está fallando.</p>
     <form id="aviso-form" novalidate>
       <input type="text" id="av-nombre" placeholder="Tu nombre" autocomplete="name">
       <input type="email" id="av-email" placeholder="Tu email" autocomplete="email">
@@ -1337,6 +1358,11 @@
   function mirar() {
     var pasada = hero.getBoundingClientRect().bottom < 0;
     barra.classList.toggle("visible", pasada);
+    document.body.classList.toggle("con-barra", pasada);
+    // El alto real de la barra, para que el botón de email se aparte justo
+    // lo necesario en cualquier pantalla.
+    document.documentElement.style.setProperty(
+      "--alto-barra", barra.offsetHeight + "px");
   }
   window.addEventListener("scroll", mirar, { passive: true });
   window.addEventListener("resize", mirar);
