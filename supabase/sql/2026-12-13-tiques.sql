@@ -78,3 +78,27 @@ create sequence if not exists public.tique_numero as integer start with 1;
 -- tabla "comunidad", así que se le añadió a mano con su cliente de Stripe
 -- (cus_VgMxDqfLBItSp2): sin esa ficha, el aviso de cancelación no sabría
 -- de quién es, porque Stripe solo manda el número de cliente.
+
+-- -------------------------------------------------------------------------
+-- Cuotas de la Comunidad (añadido el mismo día)
+--
+-- Los cobros mensuales NO llegan como checkout.session.completed: eso solo
+-- es la primera compra. Llegan como invoice.paid. Por eso el tique de la
+-- cuota se emite en esa rama y no en la del checkout: así el primer mes y
+-- todos los siguientes pasan por el mismo sitio y no se emiten dos tiques
+-- por el mismo cobro.
+--
+--   emitir_tique(email, nombre, cents, concepto, fecha)
+--       el general; el concepto ya no está fijo
+--   emitir_tique_de_compra(...)   atajo para el curso
+--   cuota_de_comunidad(evento)    el de la cuota mensual
+--
+-- Se exige que la factura tenga "subscription" y esté "paid": así una
+-- factura suelta o impagada no genera tique. Probado con los cuatro casos.
+--
+-- El webhook escucha ahora cuatro eventos:
+--   checkout.session.completed · customer.subscription.updated
+--   customer.subscription.deleted · invoice.paid
+--
+-- El tique nº6 es la última cuota de Anartz (22 € del 23/11/2026),
+-- emitido a mano porque es anterior a esta automatización.
