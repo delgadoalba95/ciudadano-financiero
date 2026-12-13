@@ -48,3 +48,33 @@ grant select, insert, update, delete on public.tiques to service_role;
 -- La numeración va por secuencia para que no haya dos tiques con el mismo
 -- número si entran dos compras a la vez.
 create sequence if not exists public.tique_numero as integer start with 1;
+
+-- -------------------------------------------------------------------------
+-- Lo que quedó desplegado el 13/12/2026, además de la tabla de arriba:
+--
+--   tique_html(numero)                  el tique en HTML, con los datos del
+--                                       artículo 7.1 y el desglose de IVA
+--   mandar_tique(numero, a)             lo envía; con "a" se manda a Alba
+--                                       para revisarlo sin que lo vea nadie
+--   emitir_tique_de_compra(email,
+--       nombre, cents)                  crea el siguiente y lo envía
+--   alta_por_stripe(...)                llama a lo anterior en cada compra
+--                                       del curso, con el importe real del
+--                                       cobro (así la subida de enero no
+--                                       obliga a tocar nada)
+--
+-- Los cinco primeros son retroactivos, con sus fechas e importes reales:
+--   001 Anartz  250 €  13/10/2026      004 Jorge  250 €  19/10/2026
+--   002 Gloria  250 €  13/10/2026      005 Noemí  378 €  07/12/2026
+--   003 Rubén   250 €  19/10/2026
+-- Eneko no lleva tique: nunca pagó por Stripe.
+--
+-- OJO con las pruebas: nextval() no se deshace al anular la transacción.
+-- Si se ensaya una compra falsa, hay que devolver el contador con
+--   select setval('public.tique_numero', (select max(numero) from public.tiques));
+-- o la serie queda con un hueco, que es justo lo que no puede pasar.
+--
+-- Anartz estaba suscrito a la Comunidad desde antes de que existiera la
+-- tabla "comunidad", así que se le añadió a mano con su cliente de Stripe
+-- (cus_VgMxDqfLBItSp2): sin esa ficha, el aviso de cancelación no sabría
+-- de quién es, porque Stripe solo manda el número de cliente.
