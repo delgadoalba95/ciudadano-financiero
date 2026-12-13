@@ -198,6 +198,26 @@
     margin-bottom: 20px;
     border-bottom: 1px solid var(--rule);
   }
+  /* ---------- Tiques ---------- */
+  .tiques-aviso { color: var(--ink-faint); font-size: 0.88rem; margin: 0 0 14px; }
+  .tique-fila {
+    display: grid; grid-template-columns: 112px 1fr 100px 100px 140px;
+    gap: 14px; align-items: center;
+    padding: 12px 14px; border: 1px solid var(--rule); border-radius: 8px;
+    background: var(--surface-2); margin-bottom: 8px; cursor: pointer;
+    transition: border-color .15s ease;
+  }
+  .tique-fila:hover { border-color: var(--accent); }
+  .tq-ref { font-weight: 600; font-size: 0.86rem; letter-spacing: .02em; }
+  .tq-quien strong { display: block; font-size: 0.92rem; }
+  .tq-quien .correo { font-size: 0.78rem; color: var(--ink-faint); }
+  .tq-fecha { font-size: 0.84rem; color: var(--ink-faint); }
+  .tq-importe { font-weight: 600; text-align: right; }
+  .tq-estado { text-align: right; }
+  @media (max-width: 760px) {
+    .tique-fila { grid-template-columns: 1fr auto; gap: 6px; }
+    .tq-fecha, .tq-estado { text-align: left; }
+  }
   .panel-tab {
     font-family: "Public Sans", sans-serif;
     font-size: 0.9rem;
@@ -729,6 +749,7 @@
       <button class="panel-tab" id="tab-btn-comportamiento">Comportamiento</button>
       <button class="panel-tab" id="tab-btn-alumnos">Alumnos</button>
       <button class="panel-tab" id="tab-btn-tareas">Tareas</button>
+      <button class="panel-tab" id="tab-btn-tiques">Tiques</button>
     </div>
 
     <div id="tab-contacts">
@@ -753,7 +774,8 @@
           <option value="all">Todos</option>
           <option value="c1-espera">Cohorte 1 · lista de espera</option>
           <option value="c1-alumnos">Cohorte 1 · alumnos</option>
-          <option value="c2">Cohorte 2</option>
+          <option value="c2-espera">Cohorte 2 · lista de espera</option>
+          <option value="c2-alumnos">Cohorte 2 · alumnos</option>
           <option value="waitlist">Solo lista de espera</option>
           <option value="test">Solo test</option>
         </select>
@@ -886,6 +908,19 @@
       <div id="tareas-vacio" style="display:none;">Todavía no hay ninguna tarea escrita.</div>
       <div id="tareas-lista"></div>
     </div>
+    <div id="tab-tiques" style="display:none">
+      <div class="stats-row">
+        <div class="stat"><div class="label">Tiques emitidos</div><div class="value" id="stat-tiques">—</div></div>
+        <div class="stat"><div class="label">Facturado con IVA</div><div class="value" id="stat-tiques-total">—</div></div>
+        <div class="stat"><div class="label">IVA repercutido</div><div class="value" id="stat-tiques-iva">—</div></div>
+      </div>
+      <p class="tiques-aviso">
+        Serie de facturas simplificadas de Ciudadano Financiero. Pulsa cualquiera
+        para verla entera y poder imprimirla o guardarla en PDF.
+      </p>
+      <div id="tiques-lista"></div>
+    </div>
+
   </main>
 </div>
 
@@ -1222,22 +1257,148 @@
   const tabBtnAlumnos = document.getElementById("tab-btn-alumnos");
   const tabBtnComportamiento = document.getElementById("tab-btn-comportamiento");
   const tabBtnTareas = document.getElementById("tab-btn-tareas");
-  const allTabBtns = [tabBtnContacts, tabBtnEmails, tabBtnComportamiento, tabBtnAlumnos, tabBtnTareas];
+  const tabBtnTiques = document.getElementById("tab-btn-tiques");
+  const allTabBtns = [tabBtnContacts, tabBtnEmails, tabBtnComportamiento, tabBtnAlumnos, tabBtnTareas, tabBtnTiques];
   const allTabPanes = {
     contacts: document.getElementById("tab-contacts"),
     emails: document.getElementById("tab-emails"),
     comportamiento: document.getElementById("tab-comportamiento"),
     alumnos: document.getElementById("tab-alumnos"),
-    tareas: document.getElementById("tab-tareas")
+    tareas: document.getElementById("tab-tareas"),
+    tiques: document.getElementById("tab-tiques")
   };
   function activateTab(name) {
     allTabBtns.forEach(b => b.classList.remove("active"));
     Object.values(allTabPanes).forEach(p => p.style.display = "none");
     ({ contacts: tabBtnContacts, emails: tabBtnEmails, comportamiento: tabBtnComportamiento,
-       alumnos: tabBtnAlumnos, tareas: tabBtnTareas })[name].classList.add("active");
+       alumnos: tabBtnAlumnos, tareas: tabBtnTareas, tiques: tabBtnTiques })[name].classList.add("active");
     allTabPanes[name].style.display = "block";
   }
   tabBtnContacts.addEventListener("click", () => activateTab("contacts"));
+
+  // ---------- Tiques (facturas simplificadas) ----------
+  // Los datos fiscales van aquí para que se vean de un vistazo y no haya
+  // que buscarlos en la base de datos si algún día cambian.
+  const EMISOR = {
+    nombre: "Alba Delgado Iranzo",
+    nif: "16092343W",
+    email: "hola@ciudadanofinanciero.com"
+  };
+  const IVA = 0.21;
+  let tiquesCargados = false;
+
+  function euros(n) {
+    return n.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+  }
+  function dia(iso) {
+    if (!iso) return "—";
+    const d = new Date(iso);
+    return String(d.getDate()).padStart(2, "0") + "/" +
+           String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear();
+  }
+  function desglose(totalCents) {
+    const total = totalCents / 100;
+    const base = Math.round((total / (1 + IVA)) * 100) / 100;
+    return { total, base, cuota: Math.round((total - base) * 100) / 100 };
+  }
+  function referencia(t) {
+    return t.serie + "/" + String(t.numero).padStart(3, "0");
+  }
+
+  async function cargarTiques() {
+    const lista = document.getElementById("tiques-lista");
+    lista.innerHTML = '<p class="vacio">Cargando…</p>';
+    try {
+      const res = await authFetch(`${window.SUPABASE_URL}/rest/v1/tiques?select=*&order=numero.desc`);
+      if (!res.ok) throw new Error("no se pudo");
+      pintarTiques(await res.json());
+      tiquesCargados = true;
+    } catch (e) {
+      lista.innerHTML = '<p class="vacio">No se pudieron cargar los tiques.</p>';
+    }
+  }
+
+  function pintarTiques(filas) {
+    const lista = document.getElementById("tiques-lista");
+    if (!filas.length) {
+      lista.innerHTML = '<p class="vacio">Todavía no hay ningún tique.</p>';
+      document.getElementById("stat-tiques").textContent = "0";
+      document.getElementById("stat-tiques-total").textContent = euros(0);
+      document.getElementById("stat-tiques-iva").textContent = euros(0);
+      return;
+    }
+    let sumaTotal = 0, sumaIva = 0;
+    filas.forEach(t => { const d = desglose(t.total_cents); sumaTotal += d.total; sumaIva += d.cuota; });
+    document.getElementById("stat-tiques").textContent = String(filas.length);
+    document.getElementById("stat-tiques-total").textContent = euros(sumaTotal);
+    document.getElementById("stat-tiques-iva").textContent = euros(sumaIva);
+
+    lista.innerHTML = filas.map(t => {
+      const d = desglose(t.total_cents);
+      const enviado = t.enviado_en
+        ? '<span class="badge badge-alumno">Enviado ' + dia(t.enviado_en) + '</span>'
+        : '<span class="badge badge-waitlist">Sin enviar</span>';
+      return '<div class="tique-fila" data-numero="' + t.numero + '">' +
+        '<div class="tq-ref">' + escapar(referencia(t)) + '</div>' +
+        '<div class="tq-quien"><strong>' + escapar(t.nombre || "—") + '</strong>' +
+          '<span class="correo">' + escapar(t.email) + '</span></div>' +
+        '<div class="tq-fecha">' + dia(t.fecha_operacion) + '</div>' +
+        '<div class="tq-importe">' + euros(d.total) + '</div>' +
+        '<div class="tq-estado">' + enviado + '</div>' +
+      '</div>';
+    }).join("");
+
+    lista.querySelectorAll(".tique-fila").forEach(f => {
+      f.addEventListener("click", () => {
+        const t = filas.find(x => String(x.numero) === f.dataset.numero);
+        if (t) abrirTique(t);
+      });
+    });
+  }
+
+  // Abre una copia limpia del tique en otra pestaña, lista para imprimir o
+  // guardar como PDF y mandársela a quien la pida.
+  function abrirTique(t) {
+    const d = desglose(t.total_cents);
+    const linea = (a, b, fuerte) =>
+      '<tr><td' + (fuerte ? ' class="f"' : '') + '>' + a + '</td>' +
+      '<td class="v' + (fuerte ? ' f' : '') + '">' + b + '</td></tr>';
+    const html =
+      '<!doctype html><meta charset="utf-8"><title>' + referencia(t) + '</title>' +
+      '<style>' +
+      'body{font-family:-apple-system,system-ui,Segoe UI,Arial,sans-serif;color:#1C2B42;' +
+        'max-width:640px;margin:40px auto;padding:0 24px;line-height:1.5}' +
+      'h1{font-size:1rem;letter-spacing:.12em;color:#8C6D25;margin:0 0 22px}' +
+      '.caja{border:1px solid #C9BA8C;border-radius:8px;padding:24px;background:#FBF7EC}' +
+      '.datos{font-size:13px;color:#48597D;margin:0 0 18px}' +
+      '.datos strong{color:#1C2B42}' +
+      'table{width:100%;border-collapse:collapse;border-top:1px solid #e0d7bd;margin-top:6px}' +
+      'td{padding:7px 0;font-size:13.5px;color:#48597D}' +
+      '.v{text-align:right;white-space:nowrap}' +
+      '.f{font-weight:700;font-size:15px;color:#1C2B42;border-top:1px solid #e0d7bd;padding-top:10px}' +
+      '.pie{font-size:11.5px;color:#7C88A3;margin-top:18px}' +
+      '@media print{body{margin:0}.caja{border:0;background:#fff}}' +
+      '</style>' +
+      '<h1>FACTURA SIMPLIFICADA</h1><div class="caja">' +
+      '<p class="datos">N.&ordm; <strong>' + referencia(t) + '</strong><br>' +
+      'Fecha de expedici&oacute;n: ' + dia(t.expedido_en) +
+      (dia(t.fecha_operacion) !== dia(t.expedido_en)
+        ? '<br>Fecha de la operaci&oacute;n: ' + dia(t.fecha_operacion) : '') + '</p>' +
+      '<p class="datos"><strong>' + EMISOR.nombre + '</strong><br>NIF ' + EMISOR.nif +
+        '<br>' + EMISOR.email + '</p>' +
+      '<p class="datos">Cliente: <strong>' + escapar(t.nombre || "—") + '</strong><br>' +
+        escapar(t.email) + '</p>' +
+      '<table>' +
+      linea(escapar(t.concepto), "") +
+      linea("Base imponible", euros(d.base)) +
+      linea("IVA (21 %)", euros(d.cuota)) +
+      linea("Total", euros(d.total), true) +
+      '</table>' +
+      '<p class="pie">Pagado con tarjeta. Operaci&oacute;n sujeta a IVA al 21 %.</p>' +
+      '</div>';
+    const v = window.open("", "_blank");
+    if (v) { v.document.write(html); v.document.close(); }
+  }
 
   // ---------- Respuestas de las tareas ----------
   let tareasCargadas = false;
@@ -1298,6 +1459,11 @@
       err.style.display = "block";
     }
   }
+
+  tabBtnTiques.addEventListener("click", async () => {
+    activateTab("tiques");
+    if (!tiquesCargados) await cargarTiques();
+  });
 
   tabBtnTareas.addEventListener("click", async () => {
     activateTab("tareas");
@@ -1588,14 +1754,16 @@
   const GRUPOS = [
     { titulo: "Cohorte 1 · lista de espera", test: c => cohorteDe(c) === 1 && !c.alumno },
     { titulo: "Cohorte 1 · alumnos",         test: c => cohorteDe(c) === 1 && !!c.alumno },
-    { titulo: "Cohorte 2",                   test: c => cohorteDe(c) >= 2 }
+    { titulo: "Cohorte 2 · lista de espera", test: c => cohorteDe(c) >= 2 && !c.alumno },
+    { titulo: "Cohorte 2 · alumnos",         test: c => cohorteDe(c) >= 2 && !!c.alumno }
   ];
 
   function pasaFiltro(c, filter) {
     switch (filter) {
       case "c1-espera":  return cohorteDe(c) === 1 && !c.alumno;
       case "c1-alumnos": return cohorteDe(c) === 1 && !!c.alumno;
-      case "c2":         return cohorteDe(c) >= 2;
+      case "c2-espera":  return cohorteDe(c) >= 2 && !c.alumno;
+      case "c2-alumnos": return cohorteDe(c) >= 2 && !!c.alumno;
       case "waitlist":   return !!c.is_waitlist;
       case "test":       return !!c.is_test;
       default:           return true;
