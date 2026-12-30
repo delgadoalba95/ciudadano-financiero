@@ -366,10 +366,14 @@
     text-decoration: none; transition: background .15s ease;
   }
   .oferta-btn:hover { background: var(--accent-strong); color: var(--surface-2); }
+  /* Cada leccion es su propia tarjeta, con aire entre ellas, para que se vea
+     de un vistazo que un modulo son varios videos y no un bloque. */
   .lecciones {
-    margin-top: 16px; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden;
+    margin-top: 16px; display: flex; flex-direction: column; gap: 8px;
   }
-  .leccion + .leccion { border-top: 1px solid var(--rule); }
+  .leccion {
+    border: 1px solid var(--rule); border-radius: 9px; overflow: hidden;
+  }
   /* La cabecera y el tik comparten fila: así el tik queda centrado en la
      cabecera aunque la lección esté desplegada. */
   .leccion-fila { position: relative; display: flex; align-items: stretch; }
@@ -825,6 +829,7 @@
 
   .resultado-card {
     background: var(--surface-2); border: 1px solid var(--rule);
+    border-left: 3px solid var(--accent);
     border-radius: 12px; padding: 26px; margin-top: 22px;
   }
   .resultado-card h2 { font-size: 20px; margin-bottom: 18px; }
@@ -941,57 +946,60 @@
   .calc-semaforo .luz { font-size: 20px; line-height:1; flex:none; }
 
   .calc-resultados { margin-top: 18px; display:grid; gap: 12px; }
+  /* El aplicativo es siempre oscuro, asi que sus tarjetas llevan colores
+     fijos oscuros y no las variables del tema. */
   .calc-card {
-    background: #FFFFFF; color: var(--ink-fijo, #1C2B42); border-radius: 12px; padding: 18px 20px;
+    background: #1D2E49; color: #EFE7D2; border-radius: 12px; padding: 18px 20px;
+    border-left: 3px solid #D9B35C;
   }
-  .calc-card .titulo { font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #48597D; }
+  .calc-card .titulo { font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #B4BFD6; }
   /* Cada tarjeta abre su propio cálculo, de forma independiente */
   .card-toggle {
     margin-top: 12px; display:inline-flex; align-items:center; gap: 7px;
-    background: none; border: 1px solid #D9CEB0; border-radius: 7px;
+    background: none; border: 1px solid rgba(255,255,255,0.22); border-radius: 7px;
     padding: 6px 11px; cursor: pointer;
-    font: inherit; font-size: 12px; font-weight: 700; color: #6E5416;
+    font: inherit; font-size: 12px; font-weight: 700; color: #EBCB80;
   }
-  .card-toggle:hover { background: #F5EFDC; border-color: #A9832E; }
+  .card-toggle:hover { background: rgba(255,255,255,0.08); border-color: #D9B35C; }
   .card-toggle .flecha { font-size: 10px; transition: transform .18s ease; }
   .card-toggle[aria-expanded="true"] .flecha { transform: rotate(90deg); }
   .calc-formula[hidden], .desglose-filas[hidden] { display: none; }
 
-  .elige-reval { margin-top: 14px; padding-top: 14px; border-top: 1px solid #ECE3CB; }
-  .elige-reval label { display:block; font-size: 12px; font-weight: 700; color: #48597D; margin-bottom: 6px; }
+  .elige-reval { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.12); }
+  .elige-reval label { display:block; font-size: 12px; font-weight: 700; color: #B4BFD6; margin-bottom: 6px; }
   .elige-reval select {
-    width: 100%; font: inherit; font-size: 13px; color: #1C2B42;
-    background: #F5EFDC; border: 1px solid #D9CEB0; border-radius: 7px; padding: 8px 10px;
+    width: 100%; font: inherit; font-size: 13px; color: #EFE7D2;
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18); border-radius: 7px; padding: 8px 10px;
   }
 
   .calc-formula {
     margin: 9px 0 2px; padding: 8px 12px; border-radius: 7px;
-    background: #F5EFDC; border: 1px solid #E4D9BA;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
   }
   .calc-formula span { display:block; }
-  .calc-formula .en-palabras { font-size: 12px; color: #48597D; }
+  .calc-formula .en-palabras { font-size: 12px; color: #B4BFD6; }
   .calc-formula .en-numeros {
     font-family:"IBM Plex Mono", monospace; font-size: 13px; font-weight: 700;
-    color: #1C2B42; margin-top: 3px;
+    color: #EFE7D2; margin-top: 3px;
   }
   .calc-card .cifra {
     font-family:"IBM Plex Mono", monospace; font-size: 30px; font-weight: 700;
-    margin: 6px 0 4px; color: #1C2B42;
+    margin: 6px 0 4px; color: #EFE7D2;
   }
-  .calc-card .cifra.neg { color: #a9482f; }
-  .calc-card .cifra.pos { color: #3f7a4f; }
-  .calc-card .nota { font-size: 13px; line-height: 1.55; color: #48597D; margin: 0; }
+  .calc-card .cifra.neg { color: #e08b73; }
+  .calc-card .cifra.pos { color: #7fbf94; }
+  .calc-card .nota { font-size: 13px; line-height: 1.55; color: #B4BFD6; margin: 0; }
 
   .calc-desglose .desglose-filas { margin: 12px 0 12px; }
   .calc-desglose .fila {
     display:flex; justify-content:space-between; gap: 16px;
-    padding: 7px 0; border-bottom: 1px solid #ECE3CB; font-size: 13.5px; color: #1C2B42;
+    padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 13.5px; color: #EFE7D2;
   }
   .calc-desglose .fila .val { font-family:"IBM Plex Mono", monospace; font-weight: 600; white-space: nowrap; }
-  .calc-desglose .fila .val.mas { color: #3f7a4f; }
-  .calc-desglose .fila .val.menos { color: #a9482f; }
+  .calc-desglose .fila .val.mas { color: #7fbf94; }
+  .calc-desglose .fila .val.menos { color: #e08b73; }
   .calc-desglose .fila.total {
-    border-bottom: 0; border-top: 2px solid #1C2B42; margin-top: 4px;
+    border-bottom: 0; border-top: 2px solid #EFE7D2; margin-top: 4px;
     padding-top: 10px; font-weight: 700; font-size: 15px;
   }
   .calc-desglose .fila.total .val { font-size: 17px; font-weight: 700; }
@@ -1159,10 +1167,13 @@
     .mes-linea { grid-template-columns: 1fr 90px 56px 56px; gap: 8px; padding: 7px 12px; font-size: 12.5px; }
   }
 
+  /* El filete dorado del canto izquierdo marca "esto es un resultado".
+     Lo llevan igual las tarjetas de inmuebles y el resultado del test. */
   .summary {
     margin-top: 26px; background: var(--header-bg); color: var(--header-ink);
     border-radius: 12px; padding: 26px 30px; display:grid;
     grid-template-columns: 1fr 1fr 1.2fr; gap: 28px; align-items:center;
+    border-left: 3px solid var(--accent);
   }
   @media (max-width: 780px){ .summary{ grid-template-columns: 1fr; } }
   .summary-stat .label { font-size: 11.5px; text-transform:uppercase; letter-spacing:0.08em; color: var(--header-ink-dim); font-weight:700; margin-bottom:6px; }
@@ -1352,7 +1363,7 @@
         <div class="modulo">
           <div class="modulo-head"><span class="modulo-num">I</span><h3>Percepción financiera</h3></div>
           <div class="modulo-body">
-            <p class="modulo-desc">Tu perfil personal con el dinero y cómo mejorarlo, creencias limitantes y las 3 habilidades del dinero en profundidad.</p>
+            <p class="modulo-desc">Tu perfil personal con el dinero, cómo mejorarlo y las 3 habilidades del dinero.</p>
             <div class="lecciones">
               <div class="leccion">
                 <button class="leccion-head" type="button" aria-expanded="false">
@@ -1618,7 +1629,7 @@
                  edición y todavía no ha acabado 2026, ajustarPorTipoDeAcceso
                  lo cambia por la oferta de 22 €. -->
             <div class="oferta" id="comunidad-oferta">
-              <a class="oferta-btn" href="https://buy.stripe.com/6oU4gAclR4bg5wSa4P0gw04" target="_blank" rel="noopener">Entrar en la Comunidad &middot; 44 &euro;/mes</a>
+              <a class="oferta-btn" href="https://buy.stripe.com/6oU4gAclR4bg5wSa4P0gw04" target="_blank" rel="noopener">Entrar en la Comunidad</a>
             </div>
           </div>
         </div>
@@ -4885,8 +4896,10 @@
 
   // Los directos son grabaciones de la primera edición. Quien entra ahora,
   // a su ritmo, no los ve: tiene el contenido, las tareas y los aplicativos.
-  // Fin de la oferta de la primera edición: 1 de enero de 2027, hora de España.
-  var FIN_OFERTA_PRIMERA_EDICION = new Date("2027-01-01T00:00:00+01:00");
+  // Fin de la oferta de la primera edición: 1 de enero de 2027 a las 10:00,
+  // hora de España. A partir de ese momento, y sin tocar nada, todo el mundo
+  // ve el boton normal, que lleva al enlace de 44 €.
+  var FIN_OFERTA_PRIMERA_EDICION = new Date("2027-01-01T10:00:00+01:00");
   var ENLACE_COMUNIDAD_PRIMERA_EDICION = "https://buy.stripe.com/9B6cN60D9cHMgbw0uf0gw02";
 
   async function ajustarPorTipoDeAcceso(access_token){
