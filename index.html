@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -63,6 +63,11 @@
     --stamp-ink: #241010;
     --shadow: rgba(0, 0, 0, 0.35);
   }
+
+  /* La portada va siempre en oscuro, tenga el aparato lo que tenga, igual
+     que el area de alumnos. Para volver a respetar la preferencia de cada
+     persona basta con quitar el data-theme="dark" de la etiqueta <html>. */
+  :root { color-scheme: dark; }
 
   * { box-sizing: border-box; }
 
@@ -263,50 +268,6 @@
 
   /* Llamada a la acción al cerrar "este curso es para ti si...". */
   /* Franja de cierre: una sola llamada, separada del resto. */
-  /* Cierre de la página: por qué cuesta tanto, y el vídeo de las 3 habilidades. */
-  .tres-strip {
-    border-top: 1px solid var(--rule);
-    background: var(--surface-2);
-  }
-  .tres-inner {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 38px 28px 56px;
-    text-align: center;
-  }
-  .tres-inner h2 {
-    font-family: "Newsreader", serif;
-    font-weight: 600;
-    font-size: clamp(24px, 3.4vw, 34px);
-    line-height: 1.18;
-    margin: 0 0 20px;
-    text-wrap: balance;
-  }
-  /* La frase que abre: va un punto más grande y en el color del texto fuerte. */
-  .tres-lead {
-    font-size: 1.08rem !important;
-    color: var(--ink) !important;
-    font-weight: 600;
-    margin-bottom: 18px !important;
-  }
-  .tres-inner p {
-    margin: 0 0 14px;
-    font-size: 1rem;
-    line-height: 1.7;
-    color: var(--ink-soft);
-  }
-  .tres-pregunta {
-    margin-top: 26px !important;
-    color: var(--ink) !important;
-    font-weight: 600;
-  }
-  .tres-sub {
-    margin: 4px 0 20px !important;
-    font-size: 0.92rem !important;
-    color: var(--ink-faint) !important;
-  }
-  .tres-btn { margin-top: 0; padding: 18px 30px; font-size: 1.02rem; }
-
   /* El botón cierra el bloque de "para quién es", centrado. */
   .whom-cta { margin-top: 34px; text-align: center; }
   .whom-cta .btn {
@@ -1224,17 +1185,6 @@ body.con-barra .contacto-fab { bottom: calc(var(--alto-barra, 70px) + 16px); }
     </div>
   </section>
 
-  <section class="tres-strip">
-    <div class="tres-inner">
-      <h2>Las 3 habilidades del dinero</h2>
-      <p class="tres-lead">8 de cada 10 personas no tienen un problema de ingresos. Tienen un problema de habilidades.</p>
-      <p>Según el Banco de España, solo 1 de cada 5 adultos en España responde bien a tres preguntas básicas de finanzas. Y manejar bien el dinero se reduce, precisamente, a tres habilidades. Casi nadie domina bien las tres.</p>
-      <p>Y esto no se arregla ganando más. Se arregla sabiendo cuál de las tres te está fallando.</p>
-      <p class="tres-pregunta">¿Quieres saber si dominas las tres?</p>
-      <p class="tres-sub">Descúbrelo en 8 minutos</p>
-      <a class="btn btn-primary tres-btn" href="/3habilidades/">Las 3 habilidades del dinero →</a>
-    </div>
-  </section>
 
 </main>
 
