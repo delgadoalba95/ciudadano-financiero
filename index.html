@@ -573,6 +573,46 @@ body.con-barra .contacto-fab { bottom: calc(var(--alto-barra, 70px) + 16px); }
   main { padding-bottom: 64px; }
 }
 
+/* ---------- Reserva de la llamada de 20 minutos ----------
+   El calendario de citas de Google va en un iframe de otro origen: se dibuja
+   siempre en claro y con el fondo transparente, y desde fuera no se le puede
+   recolorear nada. Por eso lleva debajo un panel blanco: si se deja el azul
+   de la web, su letra negra no se lee. No quitar ese blanco. */
+  .reserva-marco {
+    background: #FFFFFF; border-radius: 10px; padding: 6px;
+    overflow: hidden; color-scheme: light;
+  }
+  .reserva-marco iframe {
+    display: block; width: 100%; height: 780px; border: 0; background: #FFFFFF;
+  }
+  .reserva-pista {
+    margin: 10px 0 0; font-size: 0.78rem; line-height: 1.5; color: var(--ink-faint);
+  }
+  .reserva-pista a { color: var(--accent-strong); }
+  @media (max-width: 600px) {
+    .reserva-marco iframe { height: 700px; }
+  }
+  /* Dentro del emergente el calendario se queda con el alto que sobra, para
+     que la tarjeta no tenga que llevar su propio scroll ademas del de Google. */
+  #reserva-emergente iframe {
+    height: min(780px, calc(100vh - 350px));
+    height: min(780px, calc(100dvh - 350px));
+    min-height: 340px;
+  }
+
+  .reserva-strip { border-top: 1px solid var(--rule); background: var(--surface-2); }
+  .reserva-inner { max-width: 880px; margin: 0 auto; padding: 40px 20px 56px; }
+  .reserva-inner h2 {
+    font-family: "Newsreader", serif; font-weight: 600; text-align: center;
+    font-size: clamp(24px, 3.4vw, 32px); line-height: 1.2; margin: 0 0 12px;
+    text-wrap: balance;
+  }
+  .reserva-inner .sub {
+    text-align: center; max-width: 52ch; margin: 0 auto 24px;
+    color: var(--ink-soft); font-size: 1rem; line-height: 1.65;
+  }
+  .reserva-inner .reserva-pista { text-align: center; }
+
 /* ---------- Aviso de la lista de espera ---------- */
   .aviso-fondo {
     position: fixed; inset: 0; z-index: 90;
@@ -583,11 +623,14 @@ body.con-barra .contacto-fab { bottom: calc(var(--alto-barra, 70px) + 16px); }
   .aviso-fondo[hidden] { display: none !important; }
   .aviso {
     position: relative;
-    width: 100%; max-width: 430px;
+    width: 100%; max-width: 560px;
+    max-height: calc(100vh - 40px);
+    max-height: calc(100dvh - 40px);
+    overflow-y: auto;
     background: var(--surface-2);
     border: 1px solid var(--rule);
     border-radius: 10px;
-    padding: 34px 30px 30px;
+    padding: 30px 26px 26px;
     box-shadow: 0 18px 46px var(--shadow);
     text-align: center;
   }
@@ -603,8 +646,24 @@ body.con-barra .contacto-fab { bottom: calc(var(--alto-barra, 70px) + 16px); }
   }
   .aviso input::placeholder { color: var(--ink-faint); }
   .aviso input.campo-mal { border-color: var(--stamp); }
-  .aviso-letra-chica {
-    margin: 12px 0 0; font-size: 0.78rem; line-height: 1.5; color: var(--ink-faint);
+  /* Va despues de ".aviso p" y con su misma fuerza, que si no la gana aquella. */
+  .aviso p.aviso-letra-chica {
+    margin: 10px 0 0; font-size: 0.66rem; line-height: 1.45; color: var(--ink-faint);
+  }
+  @media (max-width: 480px) {
+    .aviso-fondo { padding: 10px; }
+    .aviso {
+      padding: 22px 14px 18px;
+      max-height: calc(100vh - 20px);
+      max-height: calc(100dvh - 20px);
+    }
+    .aviso h2 { font-size: 1.15rem; }
+    .aviso p { font-size: 0.92rem; margin-bottom: 16px; }
+    #reserva-emergente iframe {
+      height: min(780px, calc(100vh - 330px));
+      height: min(780px, calc(100dvh - 330px));
+      min-height: 300px;
+    }
   }
   .aviso-consent {
     display: flex; gap: 9px; align-items: flex-start;
@@ -644,17 +703,17 @@ body.con-barra .contacto-fab { bottom: calc(var(--alto-barra, 70px) + 16px); }
      contra el crema y desaparece el recuadro. El fondo del marco es crema fijo
      y está aislado, para que el resultado sea el mismo en claro y en oscuro.
      Se recorta por abajo (el sofá gris no fundía) y se difumina el canto. */
+  /* El retrato iba multiplicado sobre un crema fijo: era lo que lo fundia con
+     la web de antes, que era crema. Sobre el azul de ahora eso le metia un
+     tinte naranja a la piel, asi que va limpio. */
   .sobre .retrato {
     margin: 0;
     border-radius: 12px;
     overflow: hidden;
-    background: #ECE3CB;
-    isolation: isolate;
+    background: var(--surface-2);
   }
   .sobre .retrato img {
     display: block; width: 100%; height: auto;
-    filter: brightness(1.13) saturate(0.97);
-    mix-blend-mode: multiply;
   }
   .sobre h2 { margin-top: 10px; }
   .sobre p { color: var(--ink-soft); font-size: 1.01rem; margin: 0 0 14px; }
@@ -1189,6 +1248,15 @@ body.con-barra .contacto-fab { bottom: calc(var(--alto-barra, 70px) + 16px); }
   </section>
 
 
+  <section class="reserva-strip" id="reservar">
+    <div class="reserva-inner">
+      <h2>¿Prefieres hablarlo antes?</h2>
+      <p class="sub">Reserva una llamada de estrategia de inversión gratuita de 20 minutos. Vemos en qué momento financiero estás hoy y qué pasos tienen sentido para ti a partir de ahí.</p>
+      <div class="reserva-marco" id="reserva-abajo"></div>
+      <p class="reserva-pista"><b>Si el calendario te aparece vacío, no es un fallo.</b> Google lo abre en la semana de hoy. Pulsa &laquo;Ir a la siguiente fecha disponible&raquo; o la flecha <b>&rsaquo;</b> y verás los primeros huecos. ¿No te carga? <a href="https://calendar.app.google/N86gYFwEMfVVyU666" target="_blank" rel="noopener">Ábrelo en una pestaña nueva</a>.</p>
+    </div>
+  </section>
+
 </main>
 
 <div class="barra-compra" id="barra-compra">
@@ -1207,7 +1275,8 @@ body.con-barra .contacto-fab { bottom: calc(var(--alto-barra, 70px) + 16px); }
     <button class="aviso-cerrar" type="button" id="aviso-cerrar" aria-label="Cerrar">&times;</button>
     <h2 id="aviso-titulo">¿Todavía no lo tienes claro?</h2>
     <p>Reserva una <strong>llamada de estrategia de inversión</strong> gratuita de 20 minutos. Vemos en qué momento financiero estás hoy y qué pasos tienen sentido para ti a partir de ahí.</p>
-    <a class="btn btn-primary" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1YIdoHSNJNGxeUlkKm2RIUgkW3l8yNPJOgvdKY6VHxhcczhZNPQOg3DxRRJBq1KS-btvGMrSCY?gv=true" target="_blank" rel="noopener">Reservar mi llamada gratis &rarr;</a>
+    <div class="reserva-marco" id="reserva-emergente"></div>
+    <p class="reserva-pista">¿La semana sale completa? Pulsa &laquo;Ir a la siguiente fecha disponible&raquo;. <a href="https://calendar.app.google/N86gYFwEMfVVyU666" target="_blank" rel="noopener">Abrir en otra pestaña</a>.</p>
     <p class="aviso-letra-chica">Al reservar aceptas que te escribamos por email sobre el curso.</p>
   </div>
 </div>
@@ -1517,6 +1586,7 @@ document.querySelectorAll(".legal-modal-backdrop").forEach((backdrop) => {
     scrollPrevio = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     fondo.hidden = false;
+    montarReserva(document.getElementById("reserva-emergente"));
     document.addEventListener("keydown", porTecla);
     document.getElementById("aviso-cerrar").focus();
   }
@@ -1530,6 +1600,42 @@ document.querySelectorAll(".legal-modal-backdrop").forEach((backdrop) => {
   document.getElementById("aviso-cerrar").addEventListener("click", cerrar);
   // Pinchar fuera de la tarjeta también cierra.
   fondo.addEventListener("click", function (e) { if (e.target === fondo) cerrar(); });
+})();
+</script>
+
+<script>
+// El calendario de citas de Google pesa, asi que no se carga de entrada:
+// el de abajo se monta cuando te acercas a el y el del emergente cuando sale.
+// Es la misma agenda de 20 minutos que usa albadeiranzo.com/reservar.
+var RESERVA_URL = "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1YIdoHSNJNGxeUlkKm2RIUgkW3l8yNPJOgvdKY6VHxhcczhZNPQOg3DxRRJBq1KS-btvGMrSCY?gv=true";
+function montarReserva(caja) {
+  if (!caja || caja.dataset.montado) return;
+  caja.dataset.montado = "1";
+  var marco = document.createElement("iframe");
+  marco.src = RESERVA_URL;
+  marco.title = "Reservar la llamada de 20 minutos";
+  marco.setAttribute("frameborder", "0");
+  marco.loading = "lazy";
+  caja.appendChild(marco);
+}
+(function () {
+  var abajo = document.getElementById("reserva-abajo");
+  if (!abajo) return;
+  // Se mira la posicion a mano, no con IntersectionObserver: en esta web ya
+  // dio problemas con bloques mas altos que la pantalla. Ver el comentario
+  // de las secciones vistas mas arriba.
+  function mirar() {
+    if (abajo.dataset.montado) { quitar(); return; }
+    var arriba = abajo.getBoundingClientRect().top;
+    if (arriba < window.innerHeight + 600) { montarReserva(abajo); quitar(); }
+  }
+  function quitar() {
+    window.removeEventListener("scroll", mirar);
+    window.removeEventListener("resize", mirar);
+  }
+  window.addEventListener("scroll", mirar, { passive: true });
+  window.addEventListener("resize", mirar);
+  mirar();
 })();
 </script>
 
