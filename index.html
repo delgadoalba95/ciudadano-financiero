@@ -603,6 +603,9 @@ body.con-barra .contacto-fab { bottom: calc(var(--alto-barra, 70px) + 16px); }
   }
   .aviso input::placeholder { color: var(--ink-faint); }
   .aviso input.campo-mal { border-color: var(--stamp); }
+  .aviso-letra-chica {
+    margin: 12px 0 0; font-size: 0.78rem; line-height: 1.5; color: var(--ink-faint);
+  }
   .aviso-consent {
     display: flex; gap: 9px; align-items: flex-start;
     text-align: left; margin: 4px 0 14px;
@@ -972,8 +975,8 @@ body.con-barra .contacto-fab { bottom: calc(var(--alto-barra, 70px) + 16px); }
         <p class="sub">Un curso práctico para entender cómo funciona el dinero, tomar decisiones con criterio y construir ingresos que van más allá de tu sueldo.</p>
         <div class="fichas">
           <div class="ficha"><b>5 módulos</b><span>Uno por semana</span></div>
-          <div class="ficha"><b>18 vídeos</b><span>Más de 7 horas</span></div>
-          <div class="ficha"><b>5 aplicativos</b><span>Tus números</span></div>
+          <div class="ficha"><b>1 sesión 1 a 1</b><span>Tu estrategia de cartera</span></div>
+          <div class="ficha"><b>5 aplicativos</b><span>Para poner en práctica</span></div>
         </div>
 
         <div class="precio-caja">
@@ -1203,17 +1206,9 @@ body.con-barra .contacto-fab { bottom: calc(var(--alto-barra, 70px) + 16px); }
   <div class="aviso" role="dialog" aria-modal="true" aria-labelledby="aviso-titulo">
     <button class="aviso-cerrar" type="button" id="aviso-cerrar" aria-label="Cerrar">&times;</button>
     <h2 id="aviso-titulo">¿Todavía no lo tienes claro?</h2>
-    <p>Mira gratis el vídeo de las 3 habilidades del dinero y descubre cuál te está fallando.</p>
-    <form id="aviso-form" novalidate>
-      <input type="text" id="av-nombre" placeholder="Tu nombre" autocomplete="name">
-      <input type="email" id="av-email" placeholder="Tu email" autocomplete="email">
-      <label class="aviso-consent">
-        <input type="checkbox" id="av-consent">
-        <span>Acepto recibir contenido sobre educación financiera por email.</span>
-      </label>
-      <button type="submit" class="btn btn-primary" id="av-submit" disabled>Ver el vídeo gratis →</button>
-      <p class="aviso-estado" id="av-estado"></p>
-    </form>
+    <p>Reserva una <strong>llamada de estrategia de inversión</strong> gratuita de 20 minutos. Vemos en qué momento financiero estás hoy y qué pasos tienen sentido para ti a partir de ahí.</p>
+    <a class="btn btn-primary" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1YIdoHSNJNGxeUlkKm2RIUgkW3l8yNPJOgvdKY6VHxhcczhZNPQOg3DxRRJBq1KS-btvGMrSCY?gv=true" target="_blank" rel="noopener">Reservar mi llamada gratis &rarr;</a>
+    <p class="aviso-letra-chica">Al reservar aceptas que te escribamos por email sobre el curso.</p>
   </div>
 </div>
 
@@ -1294,9 +1289,9 @@ body.con-barra .contacto-fab { bottom: calc(var(--alto-barra, 70px) + 16px); }
 
 <script src="/supabase-config.js"></script>
 <script>
-// El formulario de la lista de espera de la portada se quitó al abrir la
-// venta. El único sitio donde se sigue pidiendo el email es la ventana
-// emergente, que lleva al vídeo de las 3 habilidades.
+// En la portada ya no se pide el email en ningún sitio: la ventana emergente
+// manda directa a reservar la llamada de 20 minutos, y es en el calendario de
+// Google donde dejan sus datos.
 
 // La oferta de diciembre se apaga sola. El codigo caduca en Stripe el
 // 31/12 a medianoche; esto hace que la web deje de anunciarlo a la vez,
@@ -1535,54 +1530,6 @@ document.querySelectorAll(".legal-modal-backdrop").forEach((backdrop) => {
   document.getElementById("aviso-cerrar").addEventListener("click", cerrar);
   // Pinchar fuera de la tarjeta también cierra.
   fondo.addEventListener("click", function (e) { if (e.target === fondo) cerrar(); });
-  // El alta se hace aquí mismo, sin mandar a nadie a otra parte.
-  var fNombre = document.getElementById("av-nombre");
-  var fEmail = document.getElementById("av-email");
-  var fConsent = document.getElementById("av-consent");
-  var fBoton = document.getElementById("av-submit");
-  var fEstado = document.getElementById("av-estado");
-  var formulario = document.getElementById("aviso-form");
-
-  function emailValido(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()); }
-
-  function revisar() {
-    var ok = emailValido(fEmail.value);
-    fEmail.classList.toggle("campo-mal", fEmail.value.length > 0 && !ok);
-    fBoton.disabled = !(fNombre.value.trim().length > 1 && ok && fConsent.checked);
-  }
-
-  [fNombre, fEmail].forEach(function (el) { el.addEventListener("input", revisar); });
-  fConsent.addEventListener("change", revisar);
-
-  formulario.addEventListener("submit", async function (e) {
-    e.preventDefault();
-    if (fBoton.disabled) return;
-    fBoton.disabled = true;
-    fBoton.textContent = "Guardando...";
-    fEstado.textContent = "";
-    fEstado.className = "aviso-estado";
-    try {
-      await submitContact({
-        nombre: fNombre.value.trim(),
-        email: fEmail.value.trim(),
-        whatsapp: null,
-        consent: true,
-        // "aviso" tambien cuenta como lista de espera en la base de datos,
-        // y ademas deja registrado que entro por la ventana emergente.
-        source: "aviso"
-      });
-      formulario.reset();
-      fEstado.textContent = "¡Listo! Te llevamos al vídeo…";
-      fEstado.className = "aviso-estado ok";
-      // El email ya está guardado; ahora se le lleva a lo que se le prometió.
-      setTimeout(function () { location.href = "/3habilidades/"; }, 900);
-    } catch (err) {
-      fEstado.textContent = "Algo ha fallado. Inténtalo de nuevo en un momento.";
-      fEstado.className = "aviso-estado err";
-      fBoton.textContent = "Ver el vídeo gratis →";
-      fBoton.disabled = false;
-    }
-  });
 })();
 </script>
 
