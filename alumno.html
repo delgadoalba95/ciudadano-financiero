@@ -829,7 +829,7 @@
 
   .resultado-card {
     background: var(--surface-2); border: 1px solid var(--rule);
-    border-left: 3px solid var(--accent);
+    border-left: 3px solid var(--accent); border-right: 3px solid var(--accent);
     border-radius: 12px; padding: 26px; margin-top: 22px;
   }
   .resultado-card h2 { font-size: 20px; margin-bottom: 18px; }
@@ -950,7 +950,7 @@
      fijos oscuros y no las variables del tema. */
   .calc-card {
     background: #1D2E49; color: #EFE7D2; border-radius: 12px; padding: 18px 20px;
-    border-left: 3px solid #D9B35C;
+    border-left: 3px solid #D9B35C; border-right: 3px solid #D9B35C;
   }
   .calc-card .titulo { font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #B4BFD6; }
   /* Cada tarjeta abre su propio cálculo, de forma independiente */
@@ -1167,13 +1167,13 @@
     .mes-linea { grid-template-columns: 1fr 90px 56px 56px; gap: 8px; padding: 7px 12px; font-size: 12.5px; }
   }
 
-  /* El filete dorado del canto izquierdo marca "esto es un resultado".
-     Lo llevan igual las tarjetas de inmuebles y el resultado del test. */
+  /* Los filetes dorados de los cantos marcan "esto es un resultado".
+     Los llevan igual las tarjetas de inmuebles y el resultado del test. */
   .summary {
     margin-top: 26px; background: var(--header-bg); color: var(--header-ink);
     border-radius: 12px; padding: 26px 30px; display:grid;
     grid-template-columns: 1fr 1fr 1.2fr; gap: 28px; align-items:center;
-    border-left: 3px solid var(--accent);
+    border-left: 3px solid var(--accent); border-right: 3px solid var(--accent);
   }
   @media (max-width: 780px){ .summary{ grid-template-columns: 1fr; } }
   .summary-stat .label { font-size: 11.5px; text-transform:uppercase; letter-spacing:0.08em; color: var(--header-ink-dim); font-weight:700; margin-bottom:6px; }
